@@ -1,0 +1,4 @@
+# Example only. Generate a private configuration with Initialize-Configuration.ps1.
+port=39847
+# token must be 64 hexadecimal characters (32 random bytes); never commit it.
+token=GENERATE_WITH_INITIALIZE_CONFIGURATION

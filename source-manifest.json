@@ -1,0 +1,83 @@
+{
+  "reference": "User-supplied DRIP-Client source folder",
+  "files": [
+    {
+      "path": "loader/ui.cpp",
+      "referenceSha256": "ba2997da4fe8540df955a03c278f217f5a756efc615c51c30e7671113559580d",
+      "activeSha256": "7e2dd1b474c7509fb289b24818d1899d574b7c7bf5a9495179e133bfdef1d20e",
+      "unchanged": false
+    },
+    {
+      "path": "loader/ui.h",
+      "referenceSha256": "20c40843bcfc5eb38364757b6e2e1f4e3f6e758d63fa7b3725efb3b3198b782c",
+      "activeSha256": "9b9cfd142af4dc9b723d0b6299e131a33d9af96d20db66a4e6050ca85dd4c5df",
+      "unchanged": false
+    },
+    {
+      "path": "internal/menu.cpp",
+      "referenceSha256": "466a4a4dd65d895e6dab3c5e54ac8cca2b99ffeb6c225ef5aac8c26464269c0a",
+      "activeSha256": "ef3b2527c98f4abbbf2f9f4840ecc325112a9f9b168603c45ccbd6a8466431f3",
+      "unchanged": false
+    },
+    {
+      "path": "internal/blur.cpp",
+      "referenceSha256": "6825b3531dadd531eca4f67cd43d7313555ec60065d22abfea074dd1ee3dafc0",
+      "activeSha256": "7d9bf6873361ae0e474b1ff6acdd850be9bc8faaa73e916c08f9bae779e656fc",
+      "unchanged": false
+    },
+    {
+      "path": "internal/blur.h",
+      "referenceSha256": "46130ed76f299d9f60f869db125adee27aaa8c1e3c4b4c8cfdaca06af2178d56",
+      "activeSha256": "4ab28873f507411c40a0e69c2ad71b83aa9c2e21f2f6148e0e044572a3420c34",
+      "unchanged": false
+    },
+    {
+      "path": "core/theme.cpp",
+      "referenceSha256": "61857c25ce839e8582d167c166461e843217a24cc81144c83464636a9afd4b1c",
+      "activeSha256": "3b3ab369290cd3f2611b79801d04eb1382bf2888ca203ffbe9c2454e897e3fb5",
+      "unchanged": false
+    },
+    {
+      "path": "core/theme.h",
+      "referenceSha256": "fa75d0102d9122f43a0beaea9d45f8ae8b02ec23d445eb80004d4036555d647b",
+      "activeSha256": "fa75d0102d9122f43a0beaea9d45f8ae8b02ec23d445eb80004d4036555d647b",
+      "unchanged": true
+    },
+    {
+      "path": "core/theme_ui.h",
+      "referenceSha256": "95e414f12c8536c0ced4a9e3a61fc365b9d95c15f8bd76f6264ab475f3ea2a39",
+      "activeSha256": "95e414f12c8536c0ced4a9e3a61fc365b9d95c15f8bd76f6264ab475f3ea2a39",
+      "unchanged": true
+    },
+    {
+      "path": "core/keys.h",
+      "referenceSha256": "5089a0cba2e3bcd648a7cdce161d32d210aedd25f54bfeed3570b3753fcfd579",
+      "activeSha256": "d7fab8f476ed07c612e82f43788f003003ab5d5fadda12140069a5100839e8cc",
+      "unchanged": false
+    },
+    {
+      "path": "core/friends.h",
+      "referenceSha256": "7dbe41932a1558dbfb51b3a9dbad1e6b4f5f3206685713d3c7043b6d9bc3aa83",
+      "activeSha256": "7dbe41932a1558dbfb51b3a9dbad1e6b4f5f3206685713d3c7043b6d9bc3aa83",
+      "unchanged": true
+    },
+    {
+      "path": "core/module.h",
+      "referenceSha256": "b01cfa3854f9185ed2c8589f19ee9d07c759d61690b9c6ea91e05a178031c680",
+      "activeSha256": "3242aabcf73707f883b6adec892a60483213812ac0c5cc00165caec9abaca025",
+      "unchanged": false
+    },
+    {
+      "path": "overlay/dx11.cpp",
+      "referenceSha256": "fdc53335ce97571234e0c2adcf880f93c13efb0fb3f88d9d12e472a26db6828f",
+      "activeSha256": "fdc53335ce97571234e0c2adcf880f93c13efb0fb3f88d9d12e472a26db6828f",
+      "unchanged": true
+    },
+    {
+      "path": "web/index.html",
+      "referenceSha256": "06591d552b5baeec077e190283efea2952b371ccdc380e7289262ae9600551a5",
+      "activeSha256": "c08ce8ef4a77e9656e8b859df790d15cc4cd70ee8a730f351b47541b19d38fb8",
+      "unchanged": false
+    }
+  ]
+}

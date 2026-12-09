@@ -1,0 +1,65 @@
+plugins { id 'fabric-loom' version "${loom_version}" }
+layout.buildDirectory=file(providers.gradleProperty('javaBuildDirectory').getOrElse('build/drip-java'))
+version='0.2.0'
+group='dev.fabricbridge'
+base { archivesName='drip-ui-agent' }
+dependencies {
+    compileOnly 'com.google.errorprone:error_prone_annotations:2.42.0'
+    testCompileOnly 'com.google.errorprone:error_prone_annotations:2.42.0'
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+sourceSets {
+    main {
+        java.srcDirs=['agent/src/main/java','Communication protocol/src/main/java']
+        resources.srcDirs=['agent/src/main/resources']
+    }
+    uiBridge { java.srcDirs=['agent/src/bridge/java'] }
+    test { java.srcDirs=['agent/src/test/java'] }
+}
+java { toolchain.languageVersion=JavaLanguageVersion.of(21); withSourcesJar() }
+sourceSets.test.compileClasspath+=sourceSets.uiBridge.output
+sourceSets.test.runtimeClasspath+=sourceSets.uiBridge.output
+tasks.named('compileTestJava') { dependsOn uiBridgeClasses }
+tasks.withType(JavaCompile).configureEach {
+    options.release=21
+    options.encoding='UTF-8'
+    options.compilerArgs+=['-Xlint:all','-Werror']
+}
+def bridgeJar=tasks.register('uiFrameBridgeJar',Jar) {
+    dependsOn uiBridgeClasses
+    archiveFileName='ui-frame-bridge.jar'
+    destinationDirectory=layout.buildDirectory.dir('generated/ui-bridge')
+    from sourceSets.uiBridge.output
+}
+processResources {
+    dependsOn bridgeJar
+    from(bridgeJar) { into 'META-INF/fabricbridge' }
+    inputs.property 'version',project.version
+    filesMatching('fabric.mod.json') { expand(version:project.version) }
+}
+jar { manifest { attributes('Main-Class':'dev.fabricbridge.agent.AgentMain','Agent-Class':'dev.fabricbridge.agent.AgentBootstrap','Can-Retransform-Classes':'true','Can-Redefine-Classes':'false') } }
+tasks.register('uiBridgeSelfTest',JavaExec) {
+    dependsOn testClasses,uiBridgeClasses
+    classpath=sourceSets.test.runtimeClasspath+sourceSets.uiBridge.output
+    mainClass='dev.fabricbridge.ui.UiBridgeSelfTest'
+}
+tasks.named('test') { enabled=false;dependsOn uiBridgeSelfTest }
+check.dependsOn uiBridgeSelfTest
+tasks.register('gameplaySelfTest',JavaExec) {
+    dependsOn testClasses
+    classpath=sourceSets.test.runtimeClasspath
+    mainClass='dev.fabricbridge.gameplay.GameplaySelfTest'
+    if(providers.gradleProperty('moduleDefaultsFile').isPresent())args(providers.gradleProperty('moduleDefaultsFile').get())
+}
+check.dependsOn gameplaySelfTest
+configurations { attachmentTestMods {canBeConsumed=false;canBeResolved=true} }
+dependencies { attachmentTestMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}" }
+tasks.register('runAttachmentTestClient',net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    outputs.upToDateWhen {false}
+    mods.setFrom(configurations.attachmentTestMods)
+    runDir=layout.projectDirectory.dir('run-attach-test')
+    javaLauncher=javaToolchains.launcherFor {languageVersion=JavaLanguageVersion.of(21)}
+}

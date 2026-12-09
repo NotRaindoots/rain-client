@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAIN</title>
+<style>
+  :root {
+    --bg: #111111;
+    --bg-2: #161616;
+    --card: #232323;
+    --card-hi: #2b2b2b;
+    --line: #2e2e2e;
+    --text: #E8E6E3;
+    --text-dim: #8a8790;
+    --accent: #9510ac;
+    --accent-2: #c131da;
+    --accent-soft: rgba(149, 16, 172, 0.16);
+    --green: #4ade80;
+    --red: #f87171;
+    --radius: 18px;
+    --radius-s: 12px;
+    --font: "Inter", "Segoe UI Variable", "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ---- animated backdrop (the "shader" layer) ---- */
+  .orbs { position: fixed; inset: 0; overflow: hidden; z-index: 0; filter: blur(90px) saturate(1.5); opacity: .55; }
+  .orb { position: absolute; border-radius: 50%; }
+  .orb.a { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: radial-gradient(circle, #9510ac 0%, transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
+  .orb.b { width: 40vw; height: 40vw; right: -10vw; top: 30vh; background: radial-gradient(circle, #c131da 0%, transparent 65%); animation: drift2 32s ease-in-out infinite alternate; }
+  .orb.c { width: 30vw; height: 30vw; left: 35vw; bottom: -16vw; background: radial-gradient(circle, #4a0a54 0%, transparent 70%); animation: drift3 24s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.25); } }
+  @keyframes drift2 { to { transform: translate(-12vw, -12vh) scale(1.15); } }
+  @keyframes drift3 { to { transform: translate(-8vw, -14vh) scale(1.3); } }
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.6'/></svg>"); }
+
+  /* ---- layout ---- */
+  .app { position: relative; z-index: 2; display: flex; height: 100vh; }
+  .side {
+    width: 228px; flex: none; display: flex; flex-direction: column;
+    background: rgba(22, 22, 22, 0.72);
+    backdrop-filter: blur(24px) saturate(1.3);
+    border-right: 1px solid var(--line);
+    padding: 22px 14px 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    font-weight: 800; font-size: 19px; color: #fff;
+    box-shadow: 0 0 22px rgba(149, 16, 172, 0.55);
+    letter-spacing: -1px;
+  }
+  .logo-text { font-size: 21px; font-weight: 800; letter-spacing: 4px;
+    background: linear-gradient(90deg, #fff, var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 2.5px; margin-top: 2px; }
+
+  .nav { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 13px; border-radius: var(--radius-s); cursor: pointer;
+    color: var(--text-dim); font-weight: 600; font-size: 13.5px;
+    transition: background .18s, color .18s, transform .12s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.045); color: var(--text); }
+  .nav-item:active { transform: scale(0.98); }
+  .nav-item.on {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(149,16,172,0.32), rgba(193,49,218,0.18));
+    border-color: rgba(193,49,218,0.35);
+    box-shadow: 0 0 18px rgba(149,16,172,0.25) inset;
+  }
+  .nav-item .badge { font-size: 11px; color: var(--text-dim); background: rgba(255,255,255,0.05); border-radius: 20px; padding: 2px 8px; }
+  .nav-item.on .badge { color: #e9d1f2; background: rgba(193,49,218,0.22); }
+
+  .status { border-top: 1px solid var(--line); padding: 14px 10px 2px; display: flex; flex-direction: column; gap: 8px; }
+  .status-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex: none; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .dot.game { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+  .dot.bad { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 26px 14px;
+  }
+  .search {
+    flex: 1; max-width: 430px; display: flex; align-items: center; gap: 10px;
+    background: rgba(35,35,35,0.7); border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 18px; backdrop-filter: blur(14px);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search:focus-within { border-color: rgba(193,49,218,0.6); box-shadow: 0 0 0 3px rgba(149,16,172,0.18); }
+  .search svg { flex: none; opacity: .5; }
+  .search input { background: none; border: none; outline: none; color: var(--text); font: inherit; width: 100%; }
+  .search input::placeholder { color: var(--text-dim); }
+  .url-chip {
+    font-size: 12px; color: var(--text-dim);
+    background: rgba(35,35,35,0.6); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; transition: color .2s, border-color .2s;
+  }
+  .url-chip:hover { color: var(--accent-2); border-color: rgba(193,49,218,0.5); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .destruct {
+    display: flex; align-items: center; gap: 8px;
+    border: none; border-radius: 999px; padding: 8px 18px;
+    font: inherit; font-weight: 700; font-size: 13px; color: #fff;
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+    box-shadow: 0 4px 16px rgba(185,28,28,0.35);
+    cursor: pointer; transition: transform .12s, box-shadow .2s, filter .2s;
+  }
+  .destruct:hover { filter: brightness(1.12); box-shadow: 0 6px 22px rgba(185,28,28,0.45); }
+  .destruct:active { transform: scale(0.97); }
+  .destruct svg { opacity: .9; }
+
+  .content { flex: 1; overflow-y: auto; padding: 4px 26px 40px; }
+  .content::-webkit-scrollbar { width: 9px; }
+  .content::-webkit-scrollbar-thumb { background: #303030; border-radius: 10px; border: 2px solid var(--bg); }
+  .content::-webkit-scrollbar-thumb:hover { background: #3d3d3d; }
+
+  .cat-title { font-size: 22px; font-weight: 800; letter-spacing: .4px; margin: 18px 2px 16px; }
+  .cat-title small { color: var(--text-dim); font-weight: 500; font-size: 13px; margin-left: 10px; }
+
+  /* module cards flow in multiple rows: as many per row as fit. Cards are
+     dealt into columns so expanding one only pushes the cards below it in
+     ITS column down -- inline growth, never an overlap, and never a full
+     row of kept-empty space beside the expanded card. */
+  .vlist { display: flex; gap: 10px; align-items: flex-start; }
+  .vlist .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+  /* ---- module card ---- */
+  .card {
+    background: rgba(35,35,35,0.72);
+    backdrop-filter: blur(18px) saturate(1.25);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .25s, transform .15s;
+  }
+  .card:hover { border-color: #3a3a3a; box-shadow: 0 8px 34px rgba(0,0,0,0.35); }
+  .card.on { border-color: rgba(193,49,218,0.45); box-shadow: 0 0 26px rgba(149,16,172,0.14); }
+  .card-head { display: flex; align-items: center; gap: 12px; padding: 15px 16px; cursor: pointer; }
+  .card-name { font-weight: 700; font-size: 14.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.on .card-name { color: #fff; }
+  .card-key { font-size: 11px; color: var(--text-dim); background: rgba(255,255,255,0.05); padding: 3px 9px; border-radius: 7px; border: 1px solid var(--line); }
+  .chev { transition: transform .25s; opacity: .45; flex: none; }
+  .card.open .chev { transform: rotate(180deg); }
+
+  /* toggle switch */
+  .switch { position: relative; width: 44px; height: 24px; flex: none; cursor: pointer; }
+  .switch .track {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: #2e2e2e; border: 1px solid #383838;
+    transition: background .22s, border-color .22s, box-shadow .22s;
+  }
+  .switch .knob {
+    position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+    background: #6d6d6d; transition: left .22s cubic-bezier(.6,-0.2,.3,1.3), background .22s, width .12s;
+  }
+  .switch.on .track { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-color: transparent; box-shadow: 0 0 16px rgba(149,16,172,0.5); }
+  .switch.on .knob { left: 23px; background: #fff; }
+  .switch:active .knob { width: 21px; }
+
+  .card-body { display: none; padding: 2px 16px 16px; }
+  .card.open .card-body { display: block; }
+  .setting { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.045); }
+  .setting:first-child { border-top: none; }
+  .setting-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .setting-label { font-size: 13px; color: #cfccd2; font-weight: 600; }
+  .setting-tip { color: var(--text-dim); font-size: 11.5px; line-height: 1.45; margin-top: 6px; display: none; }
+  .setting:hover .setting-tip { display: block; }
+  .setting-tip:empty { display: none !important; }
+
+  /* slider */
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-val { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--accent-2); font-weight: 700; min-width: 46px; text-align: right; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 6px; border-radius: 999px; outline: none; background: #303030; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; border: none; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(149,16,172,0.35), 0 2px 8px rgba(0,0,0,0.5);
+    transition: box-shadow .15s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(149,16,172,0.45), 0 2px 8px rgba(0,0,0,0.5); }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: none; cursor: pointer; }
+
+  /* select / inputs */
+  select, .text-in {
+    width: 100%; background: #1d1d1d; color: var(--text); border: 1px solid var(--line);
+    border-radius: var(--radius-s); padding: 9px 12px; font: inherit; outline: none;
+    transition: border-color .2s, box-shadow .2s; appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%238a8790' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 32px; cursor: pointer; }
+  select:focus, .text-in:focus { border-color: rgba(193,49,218,0.6); box-shadow: 0 0 0 3px rgba(149,16,172,0.18); }
+  select option { background: #1d1d1d; }
+
+  .keybtn {
+    background: #1d1d1d; border: 1px solid var(--line); color: var(--text);
+    border-radius: var(--radius-s); padding: 9px 14px; font: inherit; font-weight: 600;
+    cursor: pointer; min-width: 110px; transition: border-color .2s, color .2s, box-shadow .2s;
+  }
+  .keybtn:hover { border-color: rgba(193,49,218,0.5); }
+  .keybtn.cap { color: var(--accent-2); border-color: rgba(193,49,218,0.7); box-shadow: 0 0 0 3px rgba(149,16,172,0.18); animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(149,16,172,0.08); } }
+
+  /* color */
+  .color-row { display: flex; align-items: center; gap: 12px; }
+  .color-swatch { position: relative; width: 46px; height: 34px; border-radius: var(--radius-s); overflow: hidden; border: 1px solid var(--line); cursor: pointer; flex: none; }
+  .color-swatch input { position: absolute; inset: -25% -25% -25% -25%; width: 150%; height: 150%; cursor: pointer; border: none; padding: 0; }
+  .alpha-slider { flex: 1; }
+
+  /* ---- configs page ---- */
+  .cfg-panel { max-width: 640px; }
+  .cfg-new { display: flex; gap: 10px; margin-bottom: 18px; }
+  .btn {
+    border: none; border-radius: var(--radius-s); padding: 10px 18px; font: inherit; font-weight: 700;
+    cursor: pointer; color: #fff; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow: 0 4px 16px rgba(149,16,172,0.35); transition: transform .12s, box-shadow .2s, filter .2s;
+  }
+  .btn:hover { filter: brightness(1.12); box-shadow: 0 6px 22px rgba(149,16,172,0.45); }
+  .btn:active { transform: scale(0.97); }
+  .btn.ghost { background: rgba(255,255,255,0.06); box-shadow: none; border: 1px solid var(--line); }
+  .btn.ghost:hover { background: rgba(255,255,255,0.1); }
+  .btn.danger { background: linear-gradient(90deg, #b91c1c, #ef4444); box-shadow: 0 4px 16px rgba(185,28,28,0.3); }
+  .cfg-item {
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+    background: rgba(35,35,35,0.72); border: 1px solid var(--line); border-radius: var(--radius);
+    margin-bottom: 10px; transition: border-color .2s;
+  }
+  .cfg-item:hover { border-color: #3a3a3a; }
+  .cfg-item.cur { border-color: rgba(193,49,218,0.5); }
+  .cfg-name { flex: 1; font-weight: 700; }
+  .cfg-cur-tag { font-size: 10.5px; color: var(--accent-2); background: var(--accent-soft); padding: 3px 9px; border-radius: 20px; letter-spacing: .5px; }
+
+  /* friends */
+  .friend-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.045); }
+  .friend-row:first-of-type { border-top: none; }
+  .friend-name { flex: 1; font-weight: 600; }
+  .x-btn { background: none; border: none; color: var(--text-dim); font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: color .15s, background .15s; }
+  .x-btn:hover { color: var(--red); background: rgba(248,113,113,0.1); }
+
+  /* toasts */
+  .toasts { position: fixed; top: 20px; right: 20px; z-index: 50; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: rgba(30,30,30,0.9); backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-left: 3px solid var(--accent-2);
+    border-radius: var(--radius-s); padding: 12px 18px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.45);
+    animation: toastIn .28s cubic-bezier(.2,.9,.3,1.2);
+    max-width: 320px;
+  }
+  .toast.out { animation: toastOut .25s forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateX(30px); } }
+
+  .empty { color: var(--text-dim); text-align: center; padding: 60px 0; font-size: 14px; }
+  .kbd-hint { font-size: 11.5px; color: var(--text-dim); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grain"></div>
+
+<div class="app">
+  <div class="side">
+    <div class="logo">
+      <div class="logo-mark">R</div>
+      <div>
+        <div class="logo-text">RAIN</div>
+        <div class="logo-sub" id="modeTag">CLIENT</div>
+      </div>
+    </div>
+    <div class="nav" id="nav"></div>
+    <div class="status">
+      <div class="status-row"><span class="dot" id="dotWs"></span><span id="stWs">connecting...</span></div>
+      <div class="status-row"><span class="dot" id="dotGame"></span><span id="stGame">not in game</span></div>
+      <div class="status-row"><span class="dot ok" style="background:#4ade80"></span><span id="stFps">- fps</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a8790" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" placeholder="Search modules..." spellcheck="false">
+      </div>
+      <div class="top-actions">
+        <div class="url-chip" id="urlChip" title="Click to copy">http://127.0.0.1:-</div>
+        <button class="destruct" id="destructBtn" title="shut the client down" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+          Self Destruct
+        </button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- helpers
+const $ = (id) => document.getElementById(id);
+const CATS = ["Combat", "Visual", "Movement", "Utility", "Options"];
+
+// GLFW keycodes (must match core/keys.h) + display names (must match keys::name()).
+const GLFW = {
+  SPACE:32, APOSTROPHE:39, COMMA:44, MINUS:45, PERIOD:46, SLASH:47,
+  SEMICOLON:59, EQUAL:61, LEFT_BRACKET:91, BACKSLASH:92, RIGHT_BRACKET:93, GRAVE:96,
+  ESCAPE:256, ENTER:257, TAB:258, BACKSPACE:259, INSERT:260, DELETE:261,
+  RIGHT:262, LEFT:263, DOWN:264, UP:265, PAGE_UP:266, PAGE_DOWN:267, HOME:268, END:269,
+  CAPS_LOCK:280, F1:290, KP_0:320, KP_DECIMAL:330, KP_DIVIDE:331, KP_MULTIPLY:332,
+  KP_SUBTRACT:333, KP_ADD:334, KP_ENTER:335, LEFT_SHIFT:340, LEFT_CONTROL:341,
+  LEFT_ALT:342, RIGHT_SHIFT:344, RIGHT_CONTROL:345, RIGHT_ALT:346,
+};
+function codeToGlfw(code) {
+  if (/^Key[A-Z]$/.test(code)) return code.charCodeAt(3);           // A..Z
+  if (/^Digit[0-9]$/.test(code)) return code.charCodeAt(5);         // 0..9
+  if (/^F([1-9]|1[0-2])$/.test(code)) return GLFW.F1 + (parseInt(code.slice(1)) - 1);
+  const map = {
+    Space:GLFW.SPACE, Enter:GLFW.ENTER, NumpadEnter:GLFW.KP_ENTER, Tab:GLFW.TAB,
+    Backspace:GLFW.BACKSPACE, Insert:GLFW.INSERT, Delete:GLFW.DELETE,
+    ArrowRight:GLFW.RIGHT, ArrowLeft:GLFW.LEFT, ArrowDown:GLFW.DOWN, ArrowUp:GLFW.UP,
+    PageUp:GLFW.PAGE_UP, PageDown:GLFW.PAGE_DOWN, Home:GLFW.HOME, End:GLFW.END,
+    CapsLock:GLFW.CAPS_LOCK, ShiftLeft:GLFW.LEFT_SHIFT, ShiftRight:GLFW.RIGHT_SHIFT,
+    ControlLeft:GLFW.LEFT_CONTROL, ControlRight:GLFW.RIGHT_CONTROL,
+    AltLeft:GLFW.LEFT_ALT, AltRight:GLFW.RIGHT_ALT,
+    Semicolon:GLFW.SEMICOLON, Equal:GLFW.EQUAL, Comma:GLFW.COMMA,
+    Minus:GLFW.MINUS, Period:GLFW.PERIOD, Slash:GLFW.SLASH, Backquote:GLFW.GRAVE,
+    BracketLeft:GLFW.LEFT_BRACKET, BracketRight:GLFW.RIGHT_BRACKET, Backslash:GLFW.BACKSLASH,
+    Quote:GLFW.APOSTROPHE,
+    Numpad0:GLFW.KP_0, Numpad1:GLFW.KP_0+1, Numpad2:GLFW.KP_0+2, Numpad3:GLFW.KP_0+3,
+    Numpad4:GLFW.KP_0+4, Numpad5:GLFW.KP_0+5, Numpad6:GLFW.KP_0+6, Numpad7:GLFW.KP_0+7,
+    Numpad8:GLFW.KP_0+8, Numpad9:GLFW.KP_0+9, NumpadDecimal:GLFW.KP_DECIMAL,
+    NumpadDivide:GLFW.KP_DIVIDE, NumpadMultiply:GLFW.KP_MULTIPLY,
+    NumpadSubtract:GLFW.KP_SUBTRACT, NumpadAdd:GLFW.KP_ADD,
+  };
+  return map[code] || 0;
+}
+function keyName(k) {
+  if (!k) return "None";
+  if (k >= 65 && k <= 90) return String.fromCharCode(k);
+  if (k >= 48 && k <= 57) return String.fromCharCode(k);
+  if (k >= 290 && k <= 301) return "F" + (k - 290 + 1);
+  const names = {
+    32:"Space", 257:"Enter", 335:"Num-Enter", 258:"Tab", 259:"Backspace", 256:"Esc",
+    260:"Insert", 261:"Delete", 262:"Right", 263:"Left", 264:"Down", 265:"Up",
+    266:"PgUp", 267:"PgDn", 268:"Home", 269:"End", 340:"L-Shift", 344:"R-Shift",
+    341:"L-Ctrl", 345:"R-Ctrl", 342:"L-Alt", 346:"R-Alt", 280:"Caps",
+    96:"`", 45:"-", 61:"=", 91:"[", 93:"]", 59:";", 39:"'", 44:",", 46:".", 47:"/", 92:"\\",
+    8:"Mouse1", 9:"Mouse2", 10:"Mouse3",
+  };
+  if (names[k]) return names[k];
+  if (k >= 320 && k <= 329) return "Num" + (k - 320);
+  return "Key" + k;
+}
+
+// 0xAARRGGBB <-> css
+function abgr2css(v) {
+  const r = (v >>> 16) & 255, g = (v >>> 8) & 255, b = v & 255;
+  return "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
+}
+function css2abgr(hex, a) {
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  return ((a & 255) << 24) | (r << 16) | (g << 8) | b;
+}
+function abgrAlpha(v) { return (v >>> 24) & 255; }
+
+// ---------------------------------------------------------------- state
+let ws = null, wsOk = false, state = null, cat = 0, search = "";
+let interacting = false;
+let destructed = false; // self destruct pressed: stop reconnecting once it lands
+const expanded = new Set();
+let captureTarget = null; // {mod, set} while listening for a key
+
+function send(obj) {
+  if (!state) return;
+  if (obj.t === "menuKey") state.menuKey = obj.key || GLFW.RIGHT_SHIFT;
+  else if (obj.t === "save") { state.current = obj.name || "default"; if (!state.configs.includes(state.current)) state.configs.push(state.current); }
+  else if (obj.t === "load") state.current = obj.name;
+  else if (obj.t === "delete") state.configs = state.configs.filter(name => name !== obj.name);
+  localStorage.setItem("drip-ui-preview", JSON.stringify(state));
+  render();
+}
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  $("toasts").appendChild(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 260); }, 2400);
+}
+
+function connect() {
+  try { state = JSON.parse(localStorage.getItem("drip-ui-preview") || "null"); } catch (_) {}
+  state = Object.assign({modules:[], configs:["default"], current:"default", friends:[], menuKey:GLFW.RIGHT_SHIFT}, state || {});
+  state.modules = [];
+  render(); setWs(true); $("stWs").textContent = "module-free UI preview";
+  renderStatus({fps:0, inGame:false, mode:"Web UI", destruct:false});
+}
+function setWs(ok) {
+  $("dotWs").className = "dot " + (ok ? "ok" : "bad");
+  $("stWs").textContent = ok ? "connected" : "reconnecting...";
+}
+
+// ---------------------------------------------------------------- rendering
+function renderStatus(s) {
+  $("stFps").textContent = s.fps + " fps";
+  $("dotGame").className = "dot " + (s.inGame ? "game" : "");
+  $("stGame").textContent = s.inGame ? "in game" : "not in game";
+  $("modeTag").textContent = (s.mode || "RAIN").toUpperCase();
+  $("destructBtn").style.display = s.destruct ? "" : "none"; // engine modes only
+}
+
+function visibleModules() {
+  if (!state) return [];
+  let mods = state.modules;
+  if (search) mods = mods.filter((m) => m.name.toLowerCase().includes(search));
+  return mods;
+}
+
+function render() {
+  if (!state) return;
+  if (interacting) return; // don't yank controls out from under a drag
+
+  // nav
+  const nav = $("nav");
+  nav.innerHTML = "";
+  const counts = [0, 0, 0, 0, 0];
+  for (const m of state.modules) if (m.cat >= 0 && m.cat < 5) counts[m.cat]++;
+  CATS.forEach((name, i) => {
+    const el = document.createElement("div");
+    el.className = "nav-item" + (cat === i && !search ? " on" : "");
+    el.innerHTML = `<span>${name}</span><span class="badge">${counts[i]}</span>`;
+    el.onclick = () => { cat = i; search = ""; $("search").value = ""; render(); };
+    nav.appendChild(el);
+  });
+  const cfgEl = document.createElement("div");
+  cfgEl.className = "nav-item" + (cat === 5 && !search ? " on" : "");
+  cfgEl.innerHTML = `<span>Configs</span>`;
+  cfgEl.onclick = () => { cat = 5; search = ""; $("search").value = ""; render(); };
+  nav.appendChild(cfgEl);
+
+  $("urlChip").textContent = "Module-free UI preview";
+
+  const content = $("content");
+  content.innerHTML = "";
+
+  if (search) {
+    content.appendChild(moduleList(visibleModules()));
+    return;
+  }
+  if (cat === 5) { renderConfigs(content); return; }
+
+  const mods = visibleModules().filter((m) => m.cat === cat);
+  const title = document.createElement("div");
+  title.className = "cat-title";
+  title.innerHTML = `${CATS[cat]}<small>${mods.length} modules</small>`;
+  content.appendChild(title);
+
+  if (cat === 4) content.appendChild(friendsCard()); // friends manager pinned to Options
+
+  content.appendChild(moduleList(mods));
+}
+
+function moduleList(mods) {
+  const list = document.createElement("div");
+  list.className = "vlist";
+  if (!mods.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "No modules found.";
+    list.appendChild(e);
+    return list;
+  }
+  // cards dealt round-robin into columns: reading order still runs across in
+  // rows, but an expanded card only ever pushes its own column down
+  const w = $("content").clientWidth || 1000;
+  const cols = Math.max(1, Math.min(5, Math.floor(w / 340)));
+  const colsArr = [];
+  for (let c = 0; c < cols; c++) {
+    const col = document.createElement("div");
+    col.className = "col";
+    colsArr.push(col);
+    list.appendChild(col);
+  }
+  mods.forEach((m, i) => colsArr[i % cols].appendChild(moduleCard(m)));
+  return list;
+}
+
+function closePopovers() {
+  expanded.clear();
+  document.querySelectorAll(".vlist .card.open").forEach((c) => c.classList.remove("open"));
+}
+
+function moduleCard(m) {
+  const card = document.createElement("div");
+  card.className = "card" + (m.on ? " on" : "") + (expanded.has(m.id) ? " open" : "");
+  card.dataset.mod = m.id;
+
+  const head = document.createElement("div");
+  head.className = "card-head";
+  const sw = document.createElement("div");
+  sw.className = "switch" + (m.on ? " on" : "");
+  sw.innerHTML = '<div class="track"></div><div class="knob"></div>';
+  sw.onclick = (ev) => {
+    ev.stopPropagation();
+    sw.classList.toggle("on");
+    send({ t: "toggle", id: m.id, on: sw.classList.contains("on") });
+    toast(`${m.name} ${sw.classList.contains("on") ? "enabled" : "disabled"}`);
+  };
+  const name = document.createElement("div");
+  name.className = "card-name"; name.textContent = m.name;
+  const key = document.createElement("div");
+  key.className = "card-key"; key.textContent = keyName(m.bind);
+  key.title = "Module hotkey (click card to open, then set Bind)";
+  const chev = document.createElement("div");
+  chev.className = "chev";
+  chev.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+  head.append(sw, name, key, chev);
+  head.onclick = () => {
+    // single-open: the settings pop over the rows below, so only one makes
+    // sense on screen at a time; expanding one collapses the previous
+    const was = expanded.has(m.id);
+    closePopovers();
+    if (!was) { expanded.add(m.id); card.classList.add("open"); }
+  };
+  card.appendChild(head);
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+  // module hotkey setting
+  body.appendChild(bindControl(`bind:${m.id}`, "Hotkey", m.bind, (k) => send({ t: "bind", id: m.id, key: k })));
+  for (const s of m.settings) body.appendChild(settingControl(m, s));
+  card.appendChild(body);
+  return card;
+}
+
+function settingControl(m, s) {
+  const wrap = document.createElement("div");
+  wrap.className = "setting";
+
+  const head = document.createElement("div");
+  head.className = "setting-head";
+  const label = document.createElement("div");
+  label.className = "setting-label"; label.textContent = s.label;
+  head.appendChild(label);
+
+  if (s.t === "bool") {
+    const sw = document.createElement("div");
+    sw.className = "switch" + (s.v ? " on" : "");
+    sw.innerHTML = '<div class="track"></div><div class="knob"></div>';
+    sw.onclick = () => { sw.classList.toggle("on"); send({ t: "set", id: m.id, sid: s.id, v: sw.classList.contains("on") }); };
+    head.appendChild(sw);
+    wrap.appendChild(head);
+  } else if (s.t === "slider") {
+    wrap.appendChild(head);
+    const row = document.createElement("div");
+    row.className = "slider-row";
+    const val = document.createElement("div");
+    val.className = "slider-val"; val.textContent = (+s.v).toFixed(s.dec);
+    const rng = document.createElement("input");
+    rng.type = "range"; rng.min = s.min; rng.max = s.max; rng.step = s.step || 0.1; rng.value = s.v;
+    const fill = () => {
+      const pct = ((rng.value - s.min) / ((s.max - s.min) || 1)) * 100;
+      rng.style.background = `linear-gradient(90deg, #9510ac 0%, #c131da ${pct}%, #303030 ${pct}%)`;
+    };
+    fill();
+    let last = 0;
+    rng.addEventListener("input", () => {
+      fill(); val.textContent = (+rng.value).toFixed(s.dec);
+      const now = performance.now();
+      if (now - last > 80) { last = now; send({ t: "set", id: m.id, sid: s.id, v: +rng.value }); }
+    });
+    rng.addEventListener("change", () => send({ t: "set", id: m.id, sid: s.id, v: +rng.value }));
+    rng.addEventListener("pointerdown", () => { interacting = true; });
+    window.addEventListener("pointerup", () => { if (interacting) { interacting = false; send({ t: "reload" }); } });
+    row.append(rng, val);
+    wrap.appendChild(row);
+  } else if (s.t === "enum") {
+    wrap.appendChild(head);
+    const sel = document.createElement("select");
+    (s.opts || []).forEach((o, i) => {
+      const op = document.createElement("option");
+      op.value = i; op.textContent = o;
+      if (i === s.v) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.onchange = () => send({ t: "set", id: m.id, sid: s.id, v: +sel.value });
+    wrap.appendChild(sel);
+  } else if (s.t === "keybind") {
+    wrap.appendChild(head);
+    wrap.appendChild(bindControl(`${m.id}:${s.id}`, "", s.v, (k) => send({ t: "set", id: m.id, sid: s.id, v: k })));
+  } else if (s.t === "color") {
+    wrap.appendChild(head);
+    const row = document.createElement("div");
+    row.className = "color-row";
+    const sw = document.createElement("div");
+    sw.className = "color-swatch";
+    sw.style.background = abgr2css(s.v);
+    const inp = document.createElement("input");
+    inp.type = "color"; inp.value = abgr2css(s.v);
+    const alpha = document.createElement("input");
+    alpha.type = "range"; alpha.className = "alpha-slider";
+    alpha.min = 0; alpha.max = 255; alpha.value = abgrAlpha(s.v);
+    const paint = () => {
+      const hex = inp.value, a = +alpha.value;
+      sw.style.background = hex;
+      send({ t: "set", id: m.id, sid: s.id, v: css2abgr(hex, a) });
+    };
+    inp.oninput = paint;
+    alpha.oninput = paint;
+    alpha.addEventListener("pointerdown", () => { interacting = true; });
+    sw.appendChild(inp);
+    row.append(sw, alpha);
+    wrap.appendChild(row);
+  } else if (s.t === "text") {
+    wrap.appendChild(head);
+    const ti = document.createElement("input");
+    ti.className = "text-in"; ti.value = s.v; ti.spellcheck = false;
+    ti.onchange = () => send({ t: "set", id: m.id, sid: s.id, v: ti.value });
+    wrap.appendChild(ti);
+  }
+
+  if (s.tooltip) {
+    const tip = document.createElement("div");
+    tip.className = "setting-tip"; tip.textContent = s.tooltip;
+    wrap.appendChild(tip);
+  }
+  return wrap;
+}
+
+function bindControl(uid, label, cur, apply) {
+  const wrap = document.createElement("div");
+  wrap.className = "setting";
+  if (label) {
+    const head = document.createElement("div");
+    head.className = "setting-head";
+    const l = document.createElement("div");
+    l.className = "setting-label"; l.textContent = label;
+    head.appendChild(l);
+    wrap.appendChild(head);
+  }
+  const btn = document.createElement("button");
+  btn.className = "keybtn"; btn.textContent = keyName(cur);
+  btn.onclick = (ev) => {
+    ev.stopPropagation();
+    if (captureTarget) captureTarget.btn.classList.remove("cap"), (captureTarget.btn.textContent = keyName(captureTarget.cur));
+    captureTarget = { btn, cur, apply };
+    btn.classList.add("cap"); btn.textContent = "press a key...";
+  };
+  wrap.appendChild(btn);
+  const hint = document.createElement("div");
+  hint.className = "kbd-hint"; hint.textContent = "click, then press a key (Esc clears)";
+  wrap.appendChild(hint);
+  return wrap;
+}
+
+// ---------------------------------------------------------------- friends + configs
+function friendsCard() {
+  const card = document.createElement("div");
+  card.className = "card open";
+  card.style.marginBottom = "16px";
+  const head = document.createElement("div");
+  head.className = "card-head";
+  head.innerHTML = '<div class="card-name">Friends</div>';
+  const body = document.createElement("div");
+  body.className = "card-body";
+
+  const addRow = document.createElement("div");
+  addRow.className = "cfg-new";
+  const inp = document.createElement("input");
+  inp.className = "text-in"; inp.placeholder = "Add friend by name..."; inp.spellcheck = false;
+  const btn = document.createElement("button");
+  btn.className = "btn"; btn.textContent = "Add";
+  const doAdd = () => {
+    const n = inp.value.trim();
+    if (!n) return;
+    send({ t: "friendAdd", name: n });
+    inp.value = "";
+    send({ t: "reload" });
+  };
+  btn.onclick = doAdd;
+  inp.onkeydown = (ev) => { if (ev.key === "Enter") doAdd(); ev.stopPropagation(); };
+  addRow.append(inp, btn);
+
+  const list = document.createElement("div");
+  for (const f of (state && state.friends) || []) {
+    const row = document.createElement("div");
+    row.className = "friend-row";
+    const nm = document.createElement("div");
+    nm.className = "friend-name"; nm.textContent = f;
+    const x = document.createElement("button");
+    x.className = "x-btn"; x.textContent = "\u2715";
+    x.onclick = () => { send({ t: "friendRemove", name: f }); send({ t: "reload" }); };
+    row.append(nm, x);
+    list.appendChild(row);
+  }
+  body.append(addRow, list);
+  card.append(head, body);
+  return card;
+}
+
+function renderConfigs(content) {
+  const panel = document.createElement("div");
+  panel.className = "cfg-panel";
+  const title = document.createElement("div");
+  title.className = "cat-title";
+  title.innerHTML = `Configs<small>stored locally &amp; obfuscated</small>`;
+  panel.appendChild(title);
+
+  const mk = document.createElement("div");
+  mk.className = "cfg-new";
+  const inp = document.createElement("input");
+  inp.className = "text-in"; inp.placeholder = "New config name..."; inp.spellcheck = false;
+  const btn = document.createElement("button");
+  btn.className = "btn"; btn.textContent = "Create";
+  const doCreate = () => {
+    const n = inp.value.trim();
+    if (!n) return;
+    send({ t: "save", name: n });
+    send({ t: "load", name: n });
+    inp.value = "";
+    toast(`Config "${n}" created`);
+  };
+  btn.onclick = doCreate;
+  inp.onkeydown = (ev) => { if (ev.key === "Enter") doCreate(); ev.stopPropagation(); };
+  mk.append(inp, btn);
+  panel.appendChild(mk);
+
+  for (const name of (state && state.configs) || []) {
+    const item = document.createElement("div");
+    item.className = "cfg-item" + (name === state.current ? " cur" : "");
+    const nm = document.createElement("div");
+    nm.className = "cfg-name"; nm.textContent = name;
+    item.appendChild(nm);
+    if (name === state.current) {
+      const tag = document.createElement("div");
+      tag.className = "cfg-cur-tag"; tag.textContent = "ACTIVE";
+      item.appendChild(tag);
+    }
+    const load = document.createElement("button");
+    load.className = "btn ghost"; load.textContent = "Load";
+    load.onclick = () => { send({ t: "load", name }); toast(`Loaded "${name}"`); };
+    const save = document.createElement("button");
+    save.className = "btn"; save.textContent = "Save";
+    save.onclick = () => { send({ t: "save", name }); toast(`Saved "${name}"`); };
+    const del = document.createElement("button");
+    del.className = "btn danger"; del.textContent = "Delete";
+    del.onclick = () => { send({ t: "delete", name }); toast(`Deleted "${name}"`); };
+    item.append(load, save, del);
+    panel.appendChild(item);
+  }
+
+  const mk2 = document.createElement("div");
+  mk2.style.marginTop = "22px";
+  mk2.appendChild(bindControl("menukey", "Menu open/close key", state.menuKey, (k) => send({ t: "menuKey", key: k })));
+  panel.appendChild(mk2);
+
+  content.appendChild(panel);
+}
+
+// ---------------------------------------------------------------- input
+$("search").addEventListener("input", (ev) => { search = ev.target.value.trim().toLowerCase(); render(); });
+$("urlChip").onclick = () => {
+  navigator.clipboard && navigator.clipboard.writeText($("urlChip").textContent);
+  toast("URL copied");
+};
+$("destructBtn").onclick = () => {
+  if (destructed) return;
+  destructed = true;
+  send({ t: "destruct" });
+  closePopovers();
+  toast("self destructing...");
+};
+
+// click anywhere outside the module cards dismisses the open settings popover
+document.addEventListener("pointerdown", (ev) => {
+  if (!expanded.size) return;
+  if (ev.target.closest(".vlist .card")) return;
+  closePopovers();
+});
+
+window.addEventListener("keydown", (ev) => {
+  if (!captureTarget) {
+    // typing in a text field shouldn't trigger anything else
+    if (ev.target.tagName === "INPUT" && ev.target.type === "text") return;
+    return;
+  }
+  ev.preventDefault(); ev.stopPropagation();
+  const glfw = codeToGlfw(ev.code);
+  const final = ev.code === "Escape" ? 0 : glfw; // Esc clears the bind (matches the in-game menu)
+  captureTarget.btn.classList.remove("cap");
+  captureTarget.btn.textContent = keyName(final);
+  captureTarget.apply(final);
+  captureTarget = null;
+});
+
+// re-deal the columns when the window size changes (more/fewer cards per row)
+window.addEventListener("resize", () => { if (state && !interacting) render(); });
+
+connect();
+</script>
+</body>
+</html>

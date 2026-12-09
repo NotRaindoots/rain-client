@@ -1,0 +1,15 @@
+/build/
+/.gradle/
+/.gradle-drip-ui/
+/.idea/
+/.vs/
+/run/
+/run-attach-test/
+*.user
+*.log
+/Configuration/bridge.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
