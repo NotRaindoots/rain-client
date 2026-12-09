@@ -1,6 +1,6 @@
 #pragma once
 #include "core/module.h"
-namespace drip {
+namespace rain {
 inline Setting amount(const char* id,const char* label,float value,float low,float high,const char* unit,const char* tooltip){
   auto s=Setting::Float(id,label,value,low,high,1,0,tooltip);s.unit=unit;return s;
 }

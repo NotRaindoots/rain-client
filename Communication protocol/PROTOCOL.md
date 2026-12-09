@@ -71,7 +71,7 @@ Authentication proves possession of the shared local key; traffic is not encrypt
 For the standalone test server, use Java 21:
 
 ```powershell
-& "$env:JAVA_HOME\bin\java.exe" -jar .\build\drip-java\libs\drip-ui-agent-0.2.0.jar --standalone
+& "$env:JAVA_HOME\bin\java.exe" -jar .\build\rain-java\libs\rain-ui-agent-0.2.0.jar --standalone
 ```
 
 Generate its configuration first with `Configuration/Initialize-Configuration.ps1`. Press Enter to shut down the standalone server. `scripts/Test-Integration.ps1` creates an isolated configuration and verifies the complete exchange, payload hashes, invalid authentication and shutdown.

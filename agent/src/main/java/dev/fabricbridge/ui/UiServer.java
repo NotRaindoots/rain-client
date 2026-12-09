@@ -25,7 +25,7 @@ public final class UiServer implements AutoCloseable {
     private final ServerSocket listener;
     private final Set<Socket> sockets=ConcurrentHashMap.newKeySet();
     private final Semaphore slots=new Semaphore(8);
-    private final ExecutorService workers=Executors.newFixedThreadPool(4,Thread.ofPlatform().daemon().name("DRIP-UI-session-",0).factory());
+    private final ExecutorService workers=Executors.newFixedThreadPool(4,Thread.ofPlatform().daemon().name("RAIN-UI-session-",0).factory());
     private final Thread acceptor;
     private volatile boolean running=true;
     public UiServer(BridgeSettings settings,String adapter,BooleanSupplier menu) throws IOException {
@@ -36,14 +36,14 @@ public final class UiServer implements AutoCloseable {
         listener=new ServerSocket();
         try{listener.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"),settings.port()),8);}
         catch(IOException failure){listener.close();workers.shutdownNow();throw new IOException("The configured localhost port is occupied. Stop the other client or choose another configuration.",failure);}
-        acceptor=Thread.ofPlatform().daemon().name("DRIP-UI-listener").start(this::accept);
+        acceptor=Thread.ofPlatform().daemon().name("RAIN-UI-listener").start(this::accept);
     }
     private void accept(){
         while(running)try{
             Socket peer=listener.accept();
             if(!slots.tryAcquire()){peer.close();continue;}
             sockets.add(peer);workers.execute(()->serve(peer));
-        }catch(IOException | RuntimeException failure){if(running)System.err.println("[DRIP UI] Listener: "+failure.getMessage());}
+        }catch(IOException | RuntimeException failure){if(running)System.err.println("[RAIN UI] Listener: "+failure.getMessage());}
     }
     private void serve(Socket peer){
         try{

@@ -1,6 +1,6 @@
 # RAIN client
 
-RAIN is a Windows x64 utility client for **Minecraft Fabric 1.21.11**, with an Internal native menu and a Java 21/JNI adapter. It uses the supplied DRIP launcher and ClickGUI presentation with RAIN branding. All modules are disabled by default and have optional keybinds. Native metadata, typed settings and profiles connect to a shared Java gameplay runtime on client ticks.
+RAIN is a Windows x64 utility client for **Minecraft Fabric 1.21.11**, with an Internal native menu and a Java 21/JNI adapter. It adapts the supplied reference launcher and ClickGUI presentation with RAIN branding. All modules are disabled by default and have optional keybinds. Native metadata, typed settings and profiles connect to a shared Java gameplay runtime on client ticks.
 
 ## Modules
 
@@ -24,35 +24,35 @@ From PowerShell in this folder:
 .\scripts\Build.ps1 -Test
 ```
 
-The script locates JDK 21 and Visual Studio without changing global environment variables. Set `$env:JAVA_HOME` first for a custom JDK location. Java intermediates use `%LOCALAPPDATA%/DRIP-Build/` to avoid OneDrive file locks; release artifacts are copied to the paths below. Override with `-JavaBuildDirectory PATH` if needed.
+The script locates JDK 21 and Visual Studio without changing global environment variables. Set `$env:JAVA_HOME` first for a custom JDK location. Java intermediates use `%LOCALAPPDATA%/RAIN-Build/` to avoid OneDrive file locks; release artifacts are copied to the paths below. Override with `-JavaBuildDirectory PATH` if needed.
 
 Outputs:
 
 ```text
-build/bin/DRIP Loader.exe                 Standalone loader with embedded payloads
-build/bin/drip-ui-internal.dll            Native in-game Dear ImGui/OpenGL GUI
-build/bin/drip-ui-preview.exe             External/overlay preview host
-build/drip-java/libs/drip-ui-agent-0.2.0.jar
+build/bin/RAIN Loader.exe                 Standalone loader with embedded payloads
+build/bin/rain-ui-internal.dll            Native in-game Dear ImGui/OpenGL GUI
+build/bin/rain-ui-preview.exe             External/overlay preview host
+build/rain-java/libs/rain-ui-agent-0.2.0.jar
 ```
 
-The script also updates the former `build/native/Frontend/FabricBridge.exe` output to the new loader and preserves the previous executable and JAR in the backup below. The loader can run by itself; its matching agent, DLL, preview executable and HTML are embedded. Extracted payloads use a persistent SHA-256 cache under `%LOCALAPPDATA%\FabricBridge\drip-ui-payloads` and are checked against the embedded bytes.
+The script also updates the former `build/native/Frontend/FabricBridge.exe` output to the new loader and preserves the previous executable and JAR in the backup below. The loader can run by itself; its matching agent, DLL, preview executable and HTML are embedded. Extracted payloads use a persistent SHA-256 cache under `%LOCALAPPDATA%\FabricBridge\rain-ui-payloads` and are checked against the embedded bytes.
 
 Manual build with JDK 21 selected and CMake on `PATH`:
 
 ```powershell
-.\gradlew.bat --project-cache-dir .gradle-drip-ui --no-daemon build
-cmake -S . -B build/drip -G 'Visual Studio 17 2022' -A x64
-cmake --build build/drip --config Release --parallel
-ctest --test-dir build/drip -C Release --output-on-failure
+.\gradlew.bat --project-cache-dir .gradle-rain-ui --no-daemon build
+cmake -S . -B build/rain -G 'Visual Studio 17 2022' -A x64
+cmake --build build/rain --config Release --parallel
+ctest --test-dir build/rain -C Release --output-on-failure
 .\scripts\Test-Integration.ps1 -JavaPath "$env:JAVA_HOME\bin\java.exe"
 ```
 
-Use `Visual Studio 18 2026` for VS 2026. Gradle writes to `build/drip-java`, so Java cleaning does not remove native outputs or backups. C++ targets use C++17 and the static MSVC runtime. The Java agent targets Java 21 and Fabric Minecraft 1.21.11.
+Use `Visual Studio 18 2026` for VS 2026. Gradle writes to `build/rain-java`, so Java cleaning does not remove native outputs or backups. C++ targets use C++17 and the static MSVC runtime. The Java agent targets Java 21 and Fabric Minecraft 1.21.11.
 
 ## Run
 
 1. Start **Fabric Minecraft 1.21.11** using **Java 21** and **Fabric API**; this project is built against Loader 0.20.1 and Fabric API 0.141.7+1.21.11. Wait for the title screen. The agent JAR does not need to be in `mods` and has no Fabric mod startup entrypoint.
-2. Run `build/bin/DRIP Loader.exe`.
+2. Run `build/bin/RAIN Loader.exe`.
 3. Keep **Internal** selected, choose the Minecraft instance, and click **INJECT**. The launcher reports success only after the game-thread startup completes, an authenticated protocol hello succeeds, the selected PID is verified, and the server confirms the three-module registry.
 4. The loader closes after its success animation. The original-style ClickGUI opens in Minecraft. **Right Shift** toggles it; the settings gear can change that key. Settings include theme hue, background and Sidebar / ClickGUI / Panel layouts.
 5. Use the power icon next to search to unload the GUI. It removes the window subclass and frame callback, releases GPU resources, saves preferences, closes the local listener and restores cursor ownership. It does not delete files. Closing Minecraft also performs cleanup.
@@ -65,35 +65,35 @@ For a different port/configuration:
 
 ```powershell
 .\Configuration\Initialize-Configuration.ps1 -Port 39848 -Path 'C:\private\bridge.properties'
-& '.\build\bin\DRIP Loader.exe' --config 'C:\private\bridge.properties'
+& '.\build\bin\RAIN Loader.exe' --config 'C:\private\bridge.properties'
 ```
 
 Command-line actions:
 
 ```powershell
-& '.\build\bin\DRIP Loader.exe' --list-games
-& '.\build\bin\DRIP Loader.exe' --attach 12345
-& '.\build\bin\DRIP Loader.exe' --unload 12345
-& '.\build\bin\DRIP Loader.exe' --extract-agent
-& '.\build\bin\DRIP Loader.exe' --extract-internal
+& '.\build\bin\RAIN Loader.exe' --list-games
+& '.\build\bin\RAIN Loader.exe' --attach 12345
+& '.\build\bin\RAIN Loader.exe' --unload 12345
+& '.\build\bin\RAIN Loader.exe' --extract-agent
+& '.\build\bin\RAIN Loader.exe' --extract-internal
 ```
 
 `--java PATH`, `--agent PATH`, `--library PATH` and `--config PATH` override discovery/embedded payloads. `--pid N` preselects the game; `--pid N --mode internal` starts Internal attachment. Restart Minecraft after changing either agent or native-library builds. Ordinary JVM agent classes and the loaded DLL remain resident until JVM exit; unloading stops their behavior and releases owned resources. Loading the same build again is supported.
 
 ## State and lifecycle
 
-The copied menu talks to a small UI facade in `core/client.*`. Its module registry is always empty, including after profile loading. No module behavior, game input automation, HUD, brightness modification or network gameplay code is linked. Presentation-only settings are kept outside the registry. Friends are just a local UI list.
+The menu talks to `core/client.*`, whose registry contains AutoTotem, AutoAnchor and AutoCrystal. Stable module and setting IDs connect the menu, profiles and Java gameplay runtime. Presentation-only settings are kept outside the registry. The local friend list is shared with target selection.
 
-UI preferences and profiles live in `%LOCALAPPDATA%\DRIP-UI\profiles`; sidebar panel positions/open states use `menu.json`, and the local friend list uses `friends.txt` in that same data directory. `DRIP_UI_DATA_DIR` can isolate these files for testing. Invalid profile settings fall back to valid defaults/ranges.
+UI preferences and profiles live in `%LOCALAPPDATA%\RAIN-UI\profiles`; sidebar panel positions/open states use `menu.json`, and the local friend list uses `friends.txt` in that same data directory. `RAIN_UI_DATA_DIR` can isolate these files for testing. Invalid profile settings fall back to valid defaults/ranges.
 
-All version-specific Java/Fabric/Minecraft access is under `agent/.../adapter/fabric12111` behind `GameAdapter`. Startup, frame rendering and shutdown execute on the client/render thread. A reversible Java instrumentation callback runs immediately before window buffer swapping. The GUI has a separate OpenGL context, preserving Minecraft's rendering state. Its window subclass captures input while the menu is open and forwards normal input when closed. Leaving/rejoining a world needs no per-module subscriptions because none exist.
+All version-specific Java/Fabric/Minecraft access is under `agent/.../adapter/fabric12111` behind `GameAdapter` and `GameAccess`. Gameplay updates run on client ticks; disable, death, world changes and unload cancel pending actions. Startup, frame rendering and shutdown execute on the client/render thread. A reversible Java instrumentation callback runs immediately before window buffer swapping. The GUI has a separate OpenGL context, preserving Minecraft's rendering state. Its window subclass captures input while the menu is open and forwards normal input when closed.
 
 Localhost communication is mutually authenticated HMAC-SHA256 protocol 1. It supports hello, process identity, UI status, heartbeat and goodbye, with bounded frames, sessions and timeouts. There are no module mutation commands. Full framing is in `Communication protocol/PROTOCOL.md`.
 
 ## Source layout
 
 ```text
-loader/                   Original DRIP launcher drawing + normal JVM attachment host
+loader/                   Imported launcher presentation + normal JVM attachment host
 internal/                 Original ClickGUI/backdrop + JNI rendering and input lifecycle
 core/                     Native metadata, typed settings, profiles, lifecycle and theme
 modules/                  Per-module definitions and shared definition helpers
@@ -118,7 +118,7 @@ docs/MODULES.md            Module pattern, shared helpers, reference differences
 For a separate live Fabric instance with Fabric API only and no preloaded bridge:
 
 ```powershell
-.\gradlew.bat --project-cache-dir .gradle-drip-ui --no-daemon runAttachmentTestClient
+.\gradlew.bat --project-cache-dir .gradle-rain-ui --no-daemon runAttachmentTestClient
 ```
 
 It uses `run-attach-test/`. This development launcher uses an offline test identity; Realms login errors in that instance do not indicate a GUI connection failure. Build outputs, local bridge tokens, logs, player caches and test worlds are excluded from version control.

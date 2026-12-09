@@ -24,7 +24,7 @@
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "d3dcompiler.lib")
 
-namespace drip::overlay {
+namespace rain::overlay {
 
 Dx11 g_dx;
 
@@ -243,4 +243,4 @@ void dxEndFrame() {
   g_dx.dcompDevice->Commit();
 }
 
-} // namespace drip::overlay
+} // namespace rain::overlay

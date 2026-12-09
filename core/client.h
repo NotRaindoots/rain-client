@@ -4,7 +4,7 @@
 #include "core/keys.h"
 #include <atomic>
 
-namespace drip {
+namespace rain {
 struct UiSnapshot { bool obsRecording = false; std::vector<std::string> playerNames; };
 // Native metadata/configuration authority; gameplay dispatch runs only on client ticks.
 class Client {

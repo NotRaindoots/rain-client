@@ -1,11 +1,11 @@
-// DRIP shared palette. All colors are 0xAARRGGBB (web hex order) everywhere in core;
+// RAIN shared palette. All colors are 0xAARRGGBB (web hex order) everywhere in core;
 // renderers convert to their native format (ImGui wants ABGR floats) via abgr().
 #pragma once
 #include <cstdint>
 
-namespace drip::theme {
+namespace rain::theme {
 
-// Accent gradient (#9510ac -> #c131da) from the DRIP visuals.
+// Accent gradient (#9510ac -> #c131da) from the imported reference presentation.
 constexpr uint32_t ACCENT_A = 0xFF9510AC;
 constexpr uint32_t ACCENT_B = 0xFFC131DA;
 constexpr uint32_t ACCENT   = ACCENT_B;
@@ -57,4 +57,4 @@ constexpr uint32_t accentMix(float t) {
   return 0xFF000000u | ((uint32_t)b_ << 16) | ((uint32_t)g_ << 8) | (uint32_t)r_;
 }
 
-} // namespace drip::theme
+} // namespace rain::theme

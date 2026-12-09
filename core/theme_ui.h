@@ -3,7 +3,7 @@
 #pragma once
 #include "imgui.h"
 
-namespace drip::theme {
+namespace rain::theme {
 
 struct Fonts {
   ImFont* main = nullptr;
@@ -15,4 +15,4 @@ struct Fonts {
 // (falls back to segoeui / the default font). Call once after CreateContext.
 Fonts applyImGui();
 
-} // namespace drip::theme
+} // namespace rain::theme

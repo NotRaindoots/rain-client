@@ -2,7 +2,7 @@
 #include "imgui.h"
 #include <stdexcept>
 
-namespace drip {
+namespace rain {
 FriendList friends;
 namespace {
 fs::path profile(const std::string& name) {

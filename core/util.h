@@ -21,18 +21,18 @@
 #include <stdexcept>
 #include <vector>
 
-namespace drip {
+namespace rain {
 namespace fs = std::filesystem;
 inline uint64_t nowMs() { return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); }
 inline std::string lower(std::string s) { for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c))); return s; }
 inline bool contains(const std::string& s, const std::string& part) { return s.find(part) != std::string::npos; }
 inline std::string trim(const std::string& s) { const auto a=s.find_first_not_of(" \t\r\n"); return a==std::string::npos ? std::string{} : s.substr(a,s.find_last_not_of(" \t\r\n")-a+1); }
 inline fs::path dataDir() {
-    wchar_t isolated[32768]{};DWORD isolatedLength=GetEnvironmentVariableW(L"DRIP_UI_DATA_DIR",isolated,32768);
+    wchar_t isolated[32768]{};DWORD isolatedLength=GetEnvironmentVariableW(L"RAIN_UI_DATA_DIR",isolated,32768);
     if(isolatedLength && isolatedLength<32768){fs::create_directories(isolated);return fs::path(isolated);}
     wchar_t path[32768]{}; DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,32768);
     if(!n || n>=32768) throw std::runtime_error("LOCALAPPDATA is unavailable.");
-    auto directory=fs::path(path)/L"DRIP-UI"; fs::create_directories(directory); return directory;
+    auto directory=fs::path(path)/L"RAIN-UI"; fs::create_directories(directory); return directory;
 }
 inline std::string readFile(const fs::path& path) { std::ifstream in(path,std::ios::binary); return {std::istreambuf_iterator<char>(in),{}}; }
 inline void writeFile(const fs::path& path,const std::string& value) {

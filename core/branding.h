@@ -1,5 +1,5 @@
 #pragma once
 
-namespace drip::branding {
+namespace rain::branding {
 inline constexpr const char* Name = "RAIN";
 }

@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-namespace drip::loader {
+namespace rain::loader {
 
 enum class Phase { Idle, Working, Success, Failed };
 
@@ -44,4 +44,4 @@ void uiInitFonts();
 // Between ImGui::NewFrame() and ImGui::Render().
 void uiRender();
 
-} // namespace drip::loader
+} // namespace rain::loader

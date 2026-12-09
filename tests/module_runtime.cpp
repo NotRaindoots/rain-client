@@ -1,7 +1,7 @@
 #include "core/client.h"
 #include <iostream>
 #include <set>
-using namespace drip;
+using namespace rain;
 namespace {
 void check(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
 struct Sink:RuntimeSink {

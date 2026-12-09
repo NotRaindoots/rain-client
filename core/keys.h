@@ -1,4 +1,4 @@
-// DRIP key codes: GLFW keycodes are the universal currency (menu, web, behaviors, game KeyMappings).
+// RAIN key codes: GLFW keycodes are the universal currency (menu, web, behaviors, game KeyMappings).
 // The Win32 input hook translates WM_KEYDOWN VK codes -> GLFW via vkToGlfw().
 #pragma once
 #ifndef WIN32_LEAN_AND_MEAN
@@ -10,7 +10,7 @@
 #include <windows.h>
 #include <string>
 
-namespace drip::keys {
+namespace rain::keys {
 
 // GLFW 3.x subset (do not renumber -- Minecraft's KeyMapping tables use these too).
 // Mouse buttons occupy the otherwise-unused 8..10 range so behaviors can hold
@@ -122,4 +122,4 @@ inline std::string name(int glfwKey) {
   return "Key" + std::to_string(glfwKey);
 }
 
-} // namespace drip::keys
+} // namespace rain::keys

@@ -36,10 +36,10 @@ public final class UiClient {
                 server=new UiServer(settings,"fabric-1.21.11-ui",()->menuOpen,()->moduleCount);
                 configuration=config;libraryPath=library;
                 if(!stoppingRegistered){
-                    ClientLifecycleEvents.CLIENT_STOPPING.register(client->{try{stop();}catch(Exception failure){System.err.println("[DRIP UI] Shutdown: "+failure.getMessage());}});
+                    ClientLifecycleEvents.CLIENT_STOPPING.register(client->{try{stop();}catch(Exception failure){System.err.println("[RAIN UI] Shutdown: "+failure.getMessage());}});
                     ClientTickEvents.END_CLIENT_TICK.register(client->tick());stoppingRegistered=true;
                 }
-                System.out.println("[DRIP UI] Internal ClickGUI ready; module count: "+moduleCount+". Gameplay updates use END_CLIENT_TICK.");
+                System.out.println("[RAIN UI] Internal ClickGUI ready; module count: "+moduleCount+". Gameplay updates use END_CLIENT_TICK.");
             }catch(Exception | LinkageError failure){try{stop();}catch(Exception cleanup){failure.addSuppressed(cleanup);}throw failure;}
         });
     }
@@ -49,11 +49,11 @@ public final class UiClient {
     private static void frame(){
         if(game==null)return;
         try{int flags=game.render();menuOpen=(flags&1)!=0;if((flags&2)!=0)stop();}
-        catch(Exception | LinkageError failure){System.err.println("[DRIP UI] Rendering stopped: "+failure.getMessage());try{stop();}catch(Exception cleanup){System.err.println("[DRIP UI] Cleanup: "+cleanup.getMessage());}}
+        catch(Exception | LinkageError failure){System.err.println("[RAIN UI] Rendering stopped: "+failure.getMessage());try{stop();}catch(Exception cleanup){System.err.println("[RAIN UI] Cleanup: "+cleanup.getMessage());}}
     }
     private static void tick(){
         if(game==null)return;
-        try{game.tick();}catch(Exception | LinkageError failure){System.err.println("[DRIP] Gameplay stopped: "+failure.getMessage());try{stop();}catch(Exception cleanup){System.err.println("[DRIP] Cleanup: "+cleanup.getMessage());}}
+        try{game.tick();}catch(Exception | LinkageError failure){System.err.println("[RAIN] Gameplay stopped: "+failure.getMessage());try{stop();}catch(Exception cleanup){System.err.println("[RAIN] Cleanup: "+cleanup.getMessage());}}
     }
     private static void stop() throws Exception {
         Exception failed=null;
@@ -62,7 +62,7 @@ public final class UiClient {
         if(server!=null){server.close();server=null;}
         menuOpen=false;configuration=null;libraryPath=null;
         if(failed!=null)throw failed;
-        System.out.println("[DRIP UI] GUI stopped cleanly; render callback removed and game input restored.");
+        System.out.println("[RAIN UI] GUI stopped cleanly; render callback removed and game input restored.");
     }
     @FunctionalInterface private interface Action {void run() throws Exception;}
     private static void onClient(Action action) throws Exception {

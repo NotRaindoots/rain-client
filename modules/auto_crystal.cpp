@@ -1,5 +1,5 @@
 #include "modules/definitions.h"
-namespace drip {
+namespace rain {
 void registerAutoCrystal(ModuleManager& mm){
   std::vector<Setting> s{
     Setting::Bool("auto-crystal-place","Place",true,"Place crystals on valid bases."),Setting::Bool("auto-crystal-break","Break",true,"Attack suitable existing crystals once per confirmed entity."),

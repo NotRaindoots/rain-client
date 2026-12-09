@@ -392,7 +392,7 @@ function send(obj) {
   else if (obj.t === "save") { state.current = obj.name || "default"; if (!state.configs.includes(state.current)) state.configs.push(state.current); }
   else if (obj.t === "load") state.current = obj.name;
   else if (obj.t === "delete") state.configs = state.configs.filter(name => name !== obj.name);
-  localStorage.setItem("drip-ui-preview", JSON.stringify(state));
+  localStorage.setItem("rain-ui-preview", JSON.stringify(state));
   render();
 }
 function toast(text) {
@@ -403,7 +403,7 @@ function toast(text) {
 }
 
 function connect() {
-  try { state = JSON.parse(localStorage.getItem("drip-ui-preview") || "null"); } catch (_) {}
+  try { state = JSON.parse(localStorage.getItem("rain-ui-preview") || "null"); } catch (_) {}
   state = Object.assign({modules:[], configs:["default"], current:"default", friends:[], menuKey:GLFW.RIGHT_SHIFT}, state || {});
   state.modules = [];
   render(); setWs(true); $("stWs").textContent = "module-free UI preview";

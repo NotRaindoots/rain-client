@@ -193,7 +193,7 @@ std::filesystem::path embeddedPayload(unsigned int id, const wchar_t* filename) 
     const auto* data = loaded ? static_cast<const unsigned char*>(LockResource(loaded)) : nullptr;
     const DWORD length = resource ? SizeofResource(module, resource) : 0;
     if (!data || !length) throw std::runtime_error("Embedded agent missing. Rebuild with scripts/Build.ps1 or select an agent JAR.");
-    const auto root = defaultConfigurationPath().parent_path() / L"drip-ui-payloads" / sha256(data, length);
+    const auto root = defaultConfigurationPath().parent_path() / L"rain-ui-payloads" / sha256(data, length);
     std::filesystem::create_directories(root);
     const auto destination = root / filename;
     const auto temporary = root / (L"agent-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::filesystem::path(protocol::randomNonce()).wstring() + L".tmp");
@@ -215,9 +215,9 @@ std::filesystem::path embeddedPayload(unsigned int id, const wchar_t* filename) 
     if (cached.size() != length || !std::equal(cached.begin(), cached.end(), data)) throw std::runtime_error("The cached agent differs from this launcher. Remove its cache folder and retry.");
     return destination;
 }
-std::filesystem::path embeddedAgentPath() { return embeddedPayload(101,L"drip-ui-agent.jar"); }
-std::filesystem::path embeddedLibraryPath() { return embeddedPayload(102,L"drip-ui-internal.dll"); }
-std::filesystem::path embeddedPreviewPath() { return embeddedPayload(103,L"drip-ui-preview.exe"); }
+std::filesystem::path embeddedAgentPath() { return embeddedPayload(101,L"rain-ui-agent.jar"); }
+std::filesystem::path embeddedLibraryPath() { return embeddedPayload(102,L"rain-ui-internal.dll"); }
+std::filesystem::path embeddedPreviewPath() { return embeddedPayload(103,L"rain-ui-preview.exe"); }
 std::filesystem::path embeddedWebPath() { return embeddedPayload(104,L"menu-preview.html"); }
 Launcher::~Launcher() { stop(); }
 void Launcher::requestStop() { cancelled_ = true; }

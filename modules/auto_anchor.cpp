@@ -1,5 +1,5 @@
 #include "modules/definitions.h"
-namespace drip {
+namespace rain {
 void registerAutoAnchor(ModuleManager& mm){
   std::vector<Setting> s{
     amount("auto-anchor-target-range","Target Range",10,1,16,"blocks","Select enemies within this distance; interaction reach is checked separately."),

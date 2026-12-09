@@ -3,7 +3,7 @@
 #include "core/theme.h"
 #include <filesystem>
 
-namespace drip::theme {
+namespace rain::theme {
 
 static ImVec4 cv(uint32_t argb) {
   return ImVec4(theme::r(argb), theme::g(argb), theme::b(argb), theme::a(argb));
@@ -71,4 +71,4 @@ Fonts applyImGui() {
   return f;
 }
 
-} // namespace drip::theme
+} // namespace rain::theme

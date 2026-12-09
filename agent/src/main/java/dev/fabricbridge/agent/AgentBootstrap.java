@@ -11,7 +11,7 @@ public final class AgentBootstrap {
     private AgentBootstrap() { }
     public static void agentmain(String arguments,Instrumentation instrumentation) {
         String[] fields=arguments==null?new String[0]:arguments.split("\\|",4);
-        if(fields.length!=4 || !fields[1].matches("[0-9a-f-]{36}")) { System.err.println("[DRIP UI] Invalid launcher request."); return; }
+        if(fields.length!=4 || !fields[1].matches("[0-9a-f-]{36}")) { System.err.println("[RAIN UI] Invalid launcher request."); return; }
         System.setProperty("fabricbridge.attach.nonce",fields[1]);
         System.setProperty("fabricbridge.attach.state","working");
         System.clearProperty("fabricbridge.attach.error");
@@ -27,7 +27,7 @@ public final class AgentBootstrap {
             String message=cause.getMessage()==null?cause.getClass().getSimpleName():cause.getMessage();
             System.setProperty("fabricbridge.attach.error",message.replace('\n',' ').replace('\r',' '));
             System.setProperty("fabricbridge.attach.state","error");
-            System.err.println("[DRIP UI] "+message);
+            System.err.println("[RAIN UI] "+message);
         }
     }
 }

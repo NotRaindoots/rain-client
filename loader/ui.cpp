@@ -15,7 +15,7 @@
 #include <cstring>
 #include <vector>
 
-namespace drip::loader {
+namespace rain::loader {
 
 UiState g_ui;
 
@@ -254,4 +254,4 @@ void uiRender() {
   dl->PopClipRect();
 }
 
-} // namespace drip::loader
+} // namespace rain::loader

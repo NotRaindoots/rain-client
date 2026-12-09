@@ -9,7 +9,7 @@
 #include <iostream>
 #include <thread>
 
-namespace drip::loader {
+namespace rain::loader {
 namespace {
 bridge::LaunchOptions options;
 std::filesystem::path configuration;
@@ -29,7 +29,7 @@ void work(DWORD pid) {
 int run() {
     using namespace overlay;
     g_state.width=500;g_state.height=570;g_state.mode=overlay::Mode::External;
-    if(!createOverlayWindow(L"RAIN Loader",L"DRIPLoaderUi"))throw std::runtime_error("Could not create the loader window.");
+    if(!createOverlayWindow(L"RAIN Loader",L"RAINLoaderUi"))throw std::runtime_error("Could not create the loader window.");
     auto style=GetWindowLongPtrW(g_state.hwnd,GWL_STYLE);SetWindowLongPtrW(g_state.hwnd,GWL_STYLE,style&~(WS_SIZEBOX|WS_MAXIMIZEBOX));
     SetWindowPos(g_state.hwnd,HWND_TOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
     if(!dxInit(false))throw std::runtime_error("DirectX 11 initialization failed.");
@@ -51,7 +51,7 @@ int run() {
 }
 }
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
-    using namespace drip::loader;
+    using namespace rain::loader;
     bool commandLine=false;
     try {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -67,7 +67,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
             else if(arg==L"--extract-agent"){extract=true;commandLine=true;}
             else if(arg==L"--extract-internal"){extractLibrary=true;commandLine=true;}
             else if(arg==L"--list-games"){list=true;commandLine=true;}
-            else if(arg==L"--mode" && i+1<argc){if(std::wstring(argv[++i])!=L"internal")throw std::runtime_error("This loader only supports Internal mode.");g_ui.phase=Phase::Working;g_ui.workStartMs=drip::nowMs();}
+            else if(arg==L"--mode" && i+1<argc){if(std::wstring(argv[++i])!=L"internal")throw std::runtime_error("This loader only supports Internal mode.");g_ui.phase=Phase::Working;g_ui.workStartMs=rain::nowMs();}
             else throw std::runtime_error("Unknown or incomplete option. Use --pid N, --attach N, --unload N, --config PATH, --java PATH or --extract-agent.");
         }
         LocalFree(argv);

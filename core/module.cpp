@@ -1,6 +1,6 @@
 #include "core/module.h"
 
-namespace drip {
+namespace rain {
 namespace {
 nlohmann::json values(const Module& m) {
   nlohmann::json result=nlohmann::json::object();

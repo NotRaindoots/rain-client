@@ -1,4 +1,4 @@
-// DRIP friend list -- shared by every mode (internal JNI, external agent, web).
+// RAIN friend list -- shared by every mode (internal JNI, external agent, web).
 // Thread-safe: mutated from the render thread (middle-click) and read by the
 // WebGUI / pusher threads.
 #pragma once
@@ -7,7 +7,7 @@
 #include <string>
 #include <mutex>
 
-namespace drip {
+namespace rain {
 
 struct FriendList {
   std::vector<std::string> names;
@@ -34,10 +34,10 @@ struct FriendList {
     std::lock_guard<std::mutex> lk(mtx);
     return names;
   }
-  void load();  // %LOCALAPPDATA%\DRIP\friends.txt (plain, tiny, portable)
+  void load();  // %LOCALAPPDATA%\RAIN-UI\friends.txt (plain, tiny, portable)
   void save() const;
 };
 
 extern FriendList friends; // owned by Client::init()
 
-} // namespace drip
+} // namespace rain

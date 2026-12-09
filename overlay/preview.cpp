@@ -7,7 +7,7 @@
 #include <shellapi.h>
 
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
-    using namespace drip;
+    using namespace rain;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     std::wstring webFile;
     int argc=0;auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);

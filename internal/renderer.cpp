@@ -9,7 +9,7 @@
 #include <GL/gl.h>
 #include <jni.h>
 
-namespace drip::internal {
+namespace rain::internal {
 void drawGameplayPreview();
 bool g_ready=false;
 HWND g_hwnd=nullptr;
@@ -93,7 +93,7 @@ namespace {
 std::vector<float> previewLines;
 std::vector<jint> previewColors;
 void fail(JNIEnv* env,const std::exception& error){auto type=env->FindClass("java/lang/IllegalStateException");if(type)env->ThrowNew(type,error.what());}
-class JniRuntime final : public drip::RuntimeSink {
+class JniRuntime final : public rain::RuntimeSink {
     JNIEnv* env; jobject target; jmethodID method;
 public:
     JniRuntime(JNIEnv* e,jobject t):env(e),target(t){auto cls=env->GetObjectClass(target);method=env->GetMethodID(cls,"dispatch","(Ljava/lang/String;ILjava/lang/String;)V");env->DeleteLocalRef(cls);if(!method)throw std::runtime_error("Gameplay dispatch method is missing.");}
@@ -106,30 +106,30 @@ public:
 }
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*,void*) { return JNI_VERSION_1_8; }
 extern "C" JNIEXPORT void JNICALL Java_dev_fabricbridge_ui_NativeUi_start(JNIEnv* env,jclass) {
-    try {drip::internal::startUi();}catch(const std::exception& e){fail(env,e);}
+    try {rain::internal::startUi();}catch(const std::exception& e){fail(env,e);}
 }
 extern "C" JNIEXPORT jint JNICALL Java_dev_fabricbridge_ui_NativeUi_render(JNIEnv* env,jclass) {
-    try{return drip::internal::renderUi();}catch(const std::exception& e){fail(env,e);return 0;}
+    try{return rain::internal::renderUi();}catch(const std::exception& e){fail(env,e);return 0;}
 }
 extern "C" JNIEXPORT void JNICALL Java_dev_fabricbridge_ui_NativeUi_stop(JNIEnv* env,jclass) {
-    try{previewLines.clear();previewColors.clear();drip::internal::stopUi();}catch(const std::exception& e){fail(env,e);}
+    try{previewLines.clear();previewColors.clear();rain::internal::stopUi();}catch(const std::exception& e){fail(env,e);}
 }
 extern "C" JNIEXPORT void JNICALL Java_dev_fabricbridge_ui_NativeUi_tick(JNIEnv* env,jclass,jobject runtime) {
-    try{if(drip::internal::g_ready){JniRuntime sink(env,runtime);drip::client().mm().update(sink);}}catch(const std::exception& e){if(!env->ExceptionCheck())fail(env,e);}
+    try{if(rain::internal::g_ready){JniRuntime sink(env,runtime);rain::client().mm().update(sink);}}catch(const std::exception& e){if(!env->ExceptionCheck())fail(env,e);}
 }
 extern "C" JNIEXPORT void JNICALL Java_dev_fabricbridge_ui_NativeUi_cleanup(JNIEnv* env,jclass,jobject runtime) {
-    try{JniRuntime sink(env,runtime);drip::client().mm().cleanup(sink);}catch(const std::exception& e){if(!env->ExceptionCheck())fail(env,e);}
+    try{JniRuntime sink(env,runtime);rain::client().mm().cleanup(sink);}catch(const std::exception& e){if(!env->ExceptionCheck())fail(env,e);}
 }
-extern "C" JNIEXPORT jint JNICALL Java_dev_fabricbridge_ui_NativeUi_moduleCount(JNIEnv*,jclass){return static_cast<jint>(drip::client().mm().modules.size());}
+extern "C" JNIEXPORT jint JNICALL Java_dev_fabricbridge_ui_NativeUi_moduleCount(JNIEnv*,jclass){return static_cast<jint>(rain::client().mm().modules.size());}
 extern "C" JNIEXPORT jstring JNICALL Java_dev_fabricbridge_ui_NativeUi_friends(JNIEnv* env,jclass){
-    nlohmann::json names;{std::lock_guard<std::mutex> lock(drip::friends.mtx);names=drip::friends.names;}return env->NewStringUTF(names.dump(-1,' ',false,nlohmann::json::error_handler_t::replace).c_str());
+    nlohmann::json names;{std::lock_guard<std::mutex> lock(rain::friends.mtx);names=rain::friends.names;}return env->NewStringUTF(names.dump(-1,' ',false,nlohmann::json::error_handler_t::replace).c_str());
 }
 extern "C" JNIEXPORT void JNICALL Java_dev_fabricbridge_ui_NativeUi_preview(JNIEnv* env,jclass,jfloatArray lines,jintArray colors){
     const auto n=env->GetArrayLength(colors);if(n>512 || env->GetArrayLength(lines)!=n*4)return;
     previewLines.resize(n*4);previewColors.resize(n);env->GetFloatArrayRegion(lines,0,n*4,previewLines.data());env->GetIntArrayRegion(colors,0,n,previewColors.data());
 }
 // Called with the native ImGui context selected; positions are framebuffer pixels.
-namespace drip::internal {
+namespace rain::internal {
 void drawGameplayPreview(){
     for(size_t i=0;i<previewColors.size();++i){auto p=&previewLines[i*4];auto c=static_cast<uint32_t>(previewColors[i]);
       ImGui::GetBackgroundDrawList()->AddLine({p[0],p[1]},{p[2],p[3]},IM_COL32((c>>16)&255,(c>>8)&255,c&255,(c>>24)&255),1.5f);

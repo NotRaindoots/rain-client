@@ -4,9 +4,9 @@
 #include "backends/imgui_impl_win32.h"
 #include <commctrl.h>
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LPARAM);
-namespace drip::internal {
+namespace rain::internal {
 namespace {
-constexpr UINT_PTR subclassId=0x44524950;
+constexpr UINT_PTR subclassId=0x5241494E;
 LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM key,LPARAM data,UINT_PTR,DWORD_PTR) {
     if(!g_ready) return DefSubclassProc(window,message,key,data);
     const bool wasOpen=client().menuOpen.load();

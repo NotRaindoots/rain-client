@@ -1,6 +1,6 @@
 #pragma once
 #include "core/util.h"
-namespace drip::internal {
+namespace rain::internal {
 extern bool g_ready;
 extern HWND g_hwnd;
 bool installWndProc(HWND hwnd);

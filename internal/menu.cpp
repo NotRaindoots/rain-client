@@ -23,7 +23,7 @@
 #include <cstring>
 #include <algorithm>
 
-namespace drip::internal::menu {
+namespace rain::internal::menu {
 
 static float g_anim = 0;                       // 0 = closed, 1 = open (eased)
 static std::map<std::string, float> g_knob;    // toggle knob animation per control id
@@ -620,7 +620,7 @@ static void drawClickGui(float alpha) {
     float bw = std::min(520.f, disp.x - 16.f);
     ImGui::SetNextWindowPos({ (disp.x - bw) * 0.5f, 16.f }, ImGuiCond_Always);
     ImGui::SetNextWindowSize({ bw, kBarH }, ImGuiCond_Always);
-    ImGui::Begin("##dripsrch", nullptr, kBareWindow | ImGuiWindowFlags_NoFocusOnAppearing);
+    ImGui::Begin("##rainsrch", nullptr, kBareWindow | ImGuiWindowFlags_NoFocusOnAppearing);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec2 p0 = ImGui::GetWindowPos(), p1{ p0.x + bw, p0.y + kBarH };
     text(dl, g_fLogo, { p0.x + 16.f, midY(g_fLogo, p0.y, kBarH) }, kAccent, branding::Name);
@@ -816,7 +816,7 @@ static void drawPanelGui(float alpha) {
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, { 0.f, 0.f });
   ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
   ImGui::SetNextWindowSize(winSize, ImGuiCond_Always);
-  ImGui::Begin("DRIP", nullptr, kBareWindow | ImGuiWindowFlags_NoBringToFrontOnFocus);
+  ImGui::Begin("RAIN", nullptr, kBareWindow | ImGuiWindowFlags_NoBringToFrontOnFocus);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   ImVec2 p0 = ImGui::GetWindowPos(), p1{ p0.x + winSize.x, p0.y + winSize.y };
 
@@ -2042,4 +2042,4 @@ void render() {
   ImGui::PopStyleVar();
 }
 
-} // namespace drip::internal::menu
+} // namespace rain::internal::menu

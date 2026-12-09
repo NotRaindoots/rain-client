@@ -1,4 +1,4 @@
-// DRIP module & settings model -- shared by the in-game menu, the WebGUI, config files and all modes.
+// RAIN module & settings model -- shared by the in-game menu, the WebGUI, config files and all modes.
 #pragma once
 #include "core/util.h"
 #include <nlohmann/json.hpp>
@@ -9,7 +9,7 @@
 
 namespace nlohmann { using json = json_abi_v3_11_3::json; }
 
-namespace drip {
+namespace rain {
 class Module;
 // Invoked synchronously by JNI on the client tick. No Minecraft types cross this boundary.
 class RuntimeSink {
@@ -36,7 +36,7 @@ struct Setting {
   float f = 0, min = 0, max = 100, step = 1;
   int decimals = 1;
   int i = 0;                 // enum index / int value
-  int key = 0;               // GLFW keycode (DRIP uses java AWT keys; converted at load)
+  int key = 0;               // GLFW keycode shared by the menu, profiles and runtime
   uint32_t color = 0xFFFFFFFF;
   std::string s;
   std::vector<std::string> options;
@@ -185,4 +185,4 @@ void registerAutoTotem(ModuleManager& mm);
 void registerAutoAnchor(ModuleManager& mm);
 void registerAutoCrystal(ModuleManager& mm);
 
-} // namespace drip
+} // namespace rain

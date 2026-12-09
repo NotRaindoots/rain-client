@@ -1,5 +1,5 @@
 #include "modules/definitions.h"
-namespace drip {
+namespace rain {
 void registerAutoTotem(ModuleManager& mm){
   std::vector<Setting> settings{
     Setting::Enum("auto-totem-mode","Mode",{"Always","Low Health"},0,"Always keeps a totem equipped; Low Health equips at the health threshold."),

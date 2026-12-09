@@ -26,7 +26,7 @@ All three modules default to disabled with keybind `0` (unbound). Profiles can r
 
 `registerAutoTotem()` declares ID `auto-totem`, display name `AutoTotem`, Utility category and a `Behavior`. Its defaults are Mode Always, Health 5 HP, Equip Delay 78 ms (0–500), Wait While Shielding true, Switch Back false and Recovery 16 HP. Health and recovery ranges are 1–19 and 2–20 HP; validation enforces recovery at least 1 HP above equip. Mode is stored as enum index 0/1 for Always/Low Health. Low Health uses actual health, excluding absorption; absorption participates in combat lethal-damage checks.
 
-Settings retain the Drip IDs `auto-totem-mode`, `-health`, `-delay`, `-wait-when-shielding` and `-switch-back`; recovery uses `auto-totem-recovery-health`. These exact IDs travel from the menu through profiles and JNI into `Settings`. Health, Switch Back and Recovery are conditional on Low Health mode. Each setting has type, stable ID, default, validation bounds, tooltip and numeric unit where applicable.
+Settings retain the stable reference IDs `auto-totem-mode`, `-health`, `-delay`, `-wait-when-shielding` and `-switch-back`; recovery uses `auto-totem-recovery-health`. These exact IDs travel from the menu through profiles and JNI into `Settings`. Health, Switch Back and Recovery are conditional on Low Health mode. Each setting has type, stable ID, default, validation bounds, tooltip and numeric unit where applicable.
 
 `AutoTotem` keeps named delay/verification state and the original offhand stack. A single vanilla `SWAP` click with button 40 moves a hotbar or main-inventory stack directly into the offhand, without a pickup cursor or scratch hotbar slot. Source and destination are reread before the click and on a subsequent tick. Recovery restores an exact matching saved stack wherever it remains in the inventory. A low-health episode ends only at the recovery threshold, preventing equip/restore loops. Repeated totem pops preserve the original saved item.
 
@@ -56,12 +56,12 @@ Schema 2 profiles store `{ modules: { "auto-totem": { enabled, keybind, favorite
 
 To add a module:
 
-1. Add a native definition file, stable ID, description, category and typed settings. Register it explicitly and add the file to `drip_ui_core` in CMake.
+1. Add a native definition file, stable ID, description, category and typed settings. Register it explicitly and add the file to `rain_ui_core` in CMake.
 2. Add one Java `GameModule` subclass with named instance state, `update`, `cleanup`, and optional preview/interruption handling. Register the same ID in `ModuleRuntime`.
 3. Use existing inventory, deadlines, targeting, damage and placement APIs. Extend the version-neutral API and version adapter together when new Minecraft access is required.
 4. Add scenario tests for transitions, validation, interruption and cleanup. Update the advertised registry count and launcher expectation when the registry changes.
 
-## Differences resolved from Drip
+## Differences resolved from the reference
 
 | Reference behavior / declaration | Implemented resolution |
 | --- | --- |
@@ -75,11 +75,11 @@ To add a module:
 | AutoCrystal ignores its Switch declaration and takes the first nearby crystal without damage scoring | Explicit switch permission, scored candidates, damage/reach/line-of-sight gates and UUID suppression |
 | Pause On Kill can wait indefinitely for nearby corpses; render outlines all nearby crystals | One 750-ms target-death pause; render only the selected crystal/placement |
 
-Unrequested Drip settings such as head-bob, silent rotations, anti-mace and delayed disable are omitted. Every exposed setting controls a runtime path or preview.
+Unrequested reference settings such as head-bob, silent rotations, anti-mace and delayed disable are omitted. Every exposed setting controls a runtime path or preview.
 
 ## Verification and limits
 
-Run `./scripts/Build.ps1 -Test`. The script builds Java intermediates under `%LOCALAPPDATA%/DRIP-Build/` to avoid OneDrive class-directory locks, copies release JARs into the established output path, builds native targets, then runs native and protocol checks. `-JavaBuildDirectory PATH` overrides the intermediate directory. Direct Gradle supports `-PjavaBuildDirectory=PATH`.
+Run `./scripts/Build.ps1 -Test`. The script builds Java intermediates under `%LOCALAPPDATA%/RAIN-Build/` to avoid OneDrive class-directory locks, copies release JARs into the established output path, builds native targets, then runs native and protocol checks. `-JavaBuildDirectory PATH` overrides the intermediate directory. Direct Gradle supports `-PjavaBuildDirectory=PATH`.
 
 Automated gameplay checks run the production Java behaviors against a simulated `GameAccess`. Native checks cover registry, lifecycle, IDs, metadata/defaults, hotkeys, validation, profile round trips and old UI profiles. The socket harness tests authentication, PID proofs, payload hashes and status independently; it has no game modules and correctly reports zero. These checks do not establish live server behavior.
 

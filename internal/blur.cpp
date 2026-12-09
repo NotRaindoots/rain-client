@@ -1,4 +1,4 @@
-// DRIP backdrop blur implementation. See internal/blur.h.
+// RAIN backdrop blur implementation. See internal/blur.h.
 #include "internal/blur.h"
 #include "core/util.h"
 #include <wingdi.h> // wglGetProcAddress (excluded by WIN32_LEAN_AND_MEAN)
@@ -6,7 +6,7 @@
 #include <string>
 #include <cstring>
 
-namespace drip::internal::blur {
+namespace rain::internal::blur {
 
 // Constants missing from the Windows GL 1.1 header.
 #ifndef GL_RGBA8
@@ -177,7 +177,7 @@ uniform float uDim;
 uniform float uAlpha;
 void main() {
   vec3 c = texture(uTex, vUV).rgb;
-  c = mix(c, vec3(0.0667, 0.0667, 0.0700), uDim); // toward DRIP bg (#111)
+  c = mix(c, vec3(0.0667, 0.0667, 0.0700), uDim); // toward RAIN bg (#111)
   o = vec4(c, uAlpha);
 }
 )";
@@ -318,4 +318,4 @@ void shutdown() {
   g_progCopy=g_progBlur=g_progDraw=g_vao=g_vbo=0;
   g_w=g_h=g_sw=g_sh=0;g_ok=false;g_fnOk=false;
 }
-} // namespace drip::internal::blur
+} // namespace rain::internal::blur

@@ -1,6 +1,6 @@
 /build/
 /.gradle/
-/.gradle-drip-ui/
+/.gradle-*/
 /.idea/
 /.vs/
 /run/

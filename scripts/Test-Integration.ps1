@@ -6,8 +6,8 @@ $report=[Collections.Generic.List[string]]::new()
 $children=[Collections.Generic.List[Diagnostics.Process]]::new()
 $testDirectory=Join-Path $root ('build\test-results\ui-integration-'+[Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($testDirectory) | Out-Null
-$jar=Join-Path $root 'build\drip-java\libs\drip-ui-agent-0.2.0.jar'
-$loader=Join-Path $root 'build\bin\DRIP Loader.exe'
+$jar=Join-Path $root 'build\rain-java\libs\rain-ui-agent-0.2.0.jar'
+$loader=Join-Path $root 'build\bin\RAIN Loader.exe'
 function Start-Child([string]$Executable,[string[]]$Arguments){
     $info=[Diagnostics.ProcessStartInfo]::new($Executable);$info.UseShellExecute=$false;$info.CreateNoWindow=$true
     $info.RedirectStandardInput=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
@@ -20,7 +20,7 @@ function Read-Line($Stream){$builder=[Text.StringBuilder]::new();while($true){$b
 function Send-Line($Stream,[string]$Line){$bytes=[Text.Encoding]::ASCII.GetBytes($Line+"`n");$Stream.Write($bytes,0,$bytes.Length)}
 function Mac([string]$Token,[string]$Text){$hash=[Security.Cryptography.HMACSHA256]::new([Convert]::FromHexString($Token));try{return [Convert]::ToHexString($hash.ComputeHash([Text.Encoding]::ASCII.GetBytes($Text))).ToLowerInvariant()}finally{$hash.Dispose()}}
 try {
-    foreach($artifact in @(@('--extract-agent',$jar),@('--extract-internal',(Join-Path $root 'build\bin\drip-ui-internal.dll')))){
+    foreach($artifact in @(@('--extract-agent',$jar),@('--extract-internal',(Join-Path $root 'build\bin\rain-ui-internal.dll')))){
         $child=Start-Child $loader @($artifact[0]);$out=$child.StandardOutput.ReadToEndAsync();$err=$child.StandardError.ReadToEndAsync()
         Assert-That ($child.WaitForExit(15000)) 'Payload extraction did not finish.'
         $path=$out.GetAwaiter().GetResult().Trim();$errorText=$err.GetAwaiter().GetResult()

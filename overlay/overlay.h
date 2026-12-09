@@ -4,14 +4,14 @@ struct ID3D11Device; struct ID3D11DeviceContext; struct IDXGISwapChain1;
 struct ID3D11RenderTargetView; struct ID3D11Texture2D; struct ID3D11ShaderResourceView;
 struct ID3D11VertexShader; struct ID3D11PixelShader; struct ID3D11SamplerState;
 struct IDCompositionDevice; struct IDCompositionTarget; struct IDCompositionVisual;
-namespace drip::overlay {
+namespace rain::overlay {
 enum class Mode { Overlay, External, Web };
 struct State { Mode mode=Mode::External; HWND hwnd=nullptr,gameHwnd=nullptr; DWORD gamePid=0,wantPid=0; int width=1280,height=720; bool closing=false,gameFocused=false; std::wstring status; };
 extern State g_state;
 struct GameInstance { HWND hwnd=nullptr; DWORD pid=0; std::wstring title; };
 std::vector<GameInstance> findGameWindows();
 HWND findGameWindowPid(DWORD pid,DWORD* found=nullptr);
-bool createOverlayWindow(const wchar_t* title,const wchar_t* className=L"DRIPUiWindow");
+bool createOverlayWindow(const wchar_t* title,const wchar_t* className=L"RAINUiWindow");
 void setClickThrough(bool on);
 void trackGameWindow();
 struct Dx11 {

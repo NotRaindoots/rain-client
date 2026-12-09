@@ -7,7 +7,7 @@
 #include <dcomp.h>
 #include <dwmapi.h>
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LPARAM);
-namespace drip::overlay {
+namespace rain::overlay {
 State g_state;
 namespace {
 LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM key,LPARAM data) {

@@ -23,7 +23,7 @@ public final class UiBridgeSelfTest {
         String server="1".repeat(64),client="2".repeat(64);
         if(!Protocol.proof(key,Protocol.clientTranscript(server,client)).equals("55d9c228b7af53da1d902d3635fe7fcff74a1366f15baea254731faca2d027ee"))throw new AssertionError("Protocol interoperability changed");
         int port;try(ServerSocket available=new ServerSocket(0)){port=available.getLocalPort();}
-        var config=Files.createTempFile("drip-status-test-",".properties");
+        var config=Files.createTempFile("rain-status-test-",".properties");
         try{
             Files.writeString(config,"port="+port+"\ntoken="+HexFormat.of().formatHex(key)+"\n");
             try(UiServer status=new UiServer(BridgeSettings.load(config),"test-three-modules",()->false,()->3);Socket peer=new Socket("127.0.0.1",port)){

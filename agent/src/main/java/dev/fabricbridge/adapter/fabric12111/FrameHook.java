@@ -61,7 +61,7 @@ final class FrameHook implements AutoCloseable {
         if(bridge!=null)return;
         try{bridge=Class.forName("dev.fabricbridge.bootstrap.UiFrameBridge",true,null);}
         catch(ClassNotFoundException missing){
-            Path path=Files.createTempFile("drip-ui-frame-",".jar");path.toFile().deleteOnExit();
+            Path path=Files.createTempFile("rain-ui-frame-",".jar");path.toFile().deleteOnExit();
             try(InputStream resource=FrameHook.class.getResourceAsStream("/META-INF/fabricbridge/ui-frame-bridge.jar")){
                 if(resource==null)throw new IllegalStateException("The GUI frame dispatcher is missing. Rebuild the agent.");
                 Files.copy(resource,path,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
